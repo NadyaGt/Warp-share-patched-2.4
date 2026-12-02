@@ -5,18 +5,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip project
-        run: unzip -q WarpShare-2.0.4-patched.zip
+      - name: Unzip project if zipped
+        run: |
+          ls -la
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -q "$z"; fi
+          done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
       - name: Build
         run: |
-          cd WarpShare-2.0.4-patched
+          G=$(find . -name gradlew -not -path './.git/*' | head -n1)
+          echo "Found: $G"
+          cd "$(dirname "$G")"
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: WarpShare-debug-apk
-          path: WarpShare-2.0.4-patched/app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
